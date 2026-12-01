@@ -1,12 +1,10 @@
-import streamlit as st 
+import streamlit as st
 import requests
 
 # Backend API URL
-
 API_URL = "http://localhost:8000"
 
-# Page configration 
-
+# Configure the page title, icon, layout, and sidebar.
 st.set_page_config(
     page_title="Document AI Chatbot",
     page_icon="🤖",
@@ -14,9 +12,7 @@ st.set_page_config(
     initial_sidebar_state="expanded"
 )
 
-
-# Custom CSS 
-
+# Apply the custom dark theme and chat styles.
 st.markdown("""
 <style>
 .stApp {
@@ -59,19 +55,12 @@ st.markdown("""
 </style>
 """, unsafe_allow_html=True)
 
-# Session State 
+# Preserve document and chat state between Streamlit reruns.
+st.session_state.setdefault("document_id", None)
+st.session_state.setdefault("document_name", None)
+st.session_state.setdefault("message", [])
 
-if "document_id" not in st.session_state:
-    st.session_state.document_id = None
-
-if "document_name" not in st.session_state:
-    st.session_state.document_name = None
-
-if "message" not in st.session_state:
-    st.session_state.message = []
-
-# Sidebar 
-
+# Render upload and document controls in the sidebar.
 with st.sidebar:
     st.markdown("## 🤖 Document AI")
 
@@ -86,6 +75,7 @@ with st.sidebar:
         type=["pdf", "docx", "txt"]
     )
 
+    # Upload the selected file to the FastAPI server.
     if st.button("Upload Document"):
         if uploaded_file is None:
             st.warning("Please select a document first.")
@@ -105,6 +95,8 @@ with st.sidebar:
                     )
                     response.raise_for_status()
                     result = response.json()
+
+                    # Remember the uploaded document for later chat requests.
                     st.session_state.document_id = result["document_id"]
                     st.session_state.document_name = uploaded_file.name
                     st.session_state.message = []
@@ -114,10 +106,12 @@ with st.sidebar:
 
     st.divider()
 
+    # Show the name of the currently selected document.
     if st.session_state.document_name:
         st.markdown("### 📄 Current Document")
         st.success(st.session_state.document_name)
 
+    # Clear chat messages without removing the uploaded document.
     if st.button("🗑️ Clear Chat"):
         st.session_state.message = []
         st.rerun()
@@ -125,8 +119,7 @@ with st.sidebar:
     st.divider()
     st.caption("Powered by LangChain + Ollama + FAISS")
 
-# Main Dashboard 
-
+# Render the main page title and description.
 st.markdown(
     '<div class="main-title">Document AI Chatbot 🤖</div>',
     unsafe_allow_html=True
@@ -139,9 +132,7 @@ st.markdown(
 
 st.divider()
 
-
-# Welcome section 
-
+# Show a welcome guide before the chat contains messages.
 if not st.session_state.message:
 
     st.markdown("### 👋 Welcome!")
@@ -162,15 +153,13 @@ if not st.session_state.message:
     with col3:
         st.info("💬 **AI Answers**\n\nGet answers from your documents.")
 
-# Display chat History 
-
+# Render all previous chat messages.
 for message in st.session_state.message:
 
     with st.chat_message(message["role"]):
         st.markdown(message["content"])
 
-# Chat input 
-
+# Display the chat input and wait for a question.
 question = st.chat_input("Ask something about your document...")
 
 if question:
@@ -179,6 +168,7 @@ if question:
         st.warning("Please upload a document first.")
 
     else:
+        # Add the user's question to the visible chat history.
         st.session_state.message.append({
             "role":"user",
             "content":question
@@ -189,10 +179,9 @@ if question:
             st.markdown(question)
 
         with st.chat_message("assistant"):
-
             with st.spinner("AI is thinking..."):
-
                 try:
+                    # Send the document ID and question to the chat endpoint.
                     response = requests.post(
                         f"{API_URL}/chat",
                         json={
@@ -210,6 +199,7 @@ if question:
 
                     st.markdown(answer)
 
+                    # Save the generated answer in chat history.
                     st.session_state.message.append({
                         "role":"assistant",
                         "content":answer

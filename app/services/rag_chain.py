@@ -1,44 +1,35 @@
 from langchain_ollama import ChatOllama
 from langchain_core.prompts import ChatPromptTemplate
 from langchain_core.output_parsers import StrOutputParser
-from langchain_core.runnables import RunnablePassthrough
-from app.core.config import OLLAMA_BASE_URL,OLLAMA_MODEL
+from langchain_core.runnables import RunnableLambda, RunnablePassthrough
+
+from app.core.config import OLLAMA_BASE_URL, OLLAMA_MODEL
 from app.services.vector_store import load_vector_store
 
-# Initialize ollama LLM
-
+# Initialize the Ollama model once and reuse it for chat requests.
 llm = ChatOllama(
     model=OLLAMA_MODEL,
     base_url=OLLAMA_BASE_URL,
     temperature=0
 )
 
-# create parser object 
+# Convert the RAG chain output into plain text.
 parser = StrOutputParser()
 
-# Format retrieved documents 
-
 def format_docs(documents):
+    # Combine retrieved document chunks into one context block.
     return "\n\n".join(document.page_content for document in documents)
 
-# Create RAG chain
-
-def create_rag_chain(document_id:str):
-
-    # Load FAISS vector database 
+def create_rag_chain(document_id: str):
+    # Load the FAISS database belonging to this document.
     vector_store = load_vector_store(document_id)
 
-    # Create retriever 
-
+    # Retrieve the four most relevant document chunks.
     retriever = vector_store.as_retriever(
-        search_kwargs = {
-            "k":4
-        }
+        search_kwargs={"k": 4}
     )
 
-
-    # Create Prompt template 
-
+    # Restrict the model to answer using only retrieved document context.
     prompt = ChatPromptTemplate.from_template(
         """
         You are a helpful Document AI Assistant.
@@ -58,14 +49,13 @@ def create_rag_chain(document_id:str):
 
 """
     )
-
-    # Build RAG Chain
-    rag_chain = (
+    # Build and return the retrieval, prompt, model, and parser chain.
+    return (
         RunnablePassthrough.assign(
-            context = retriever | format_docs
+            context=(
+                RunnableLambda(lambda inputs: retriever.invoke(inputs["question"]))
+                | format_docs
+            )
         )
         | prompt | llm | parser
-
     )
-
-    return rag_chain
