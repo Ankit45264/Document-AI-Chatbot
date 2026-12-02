@@ -30,14 +30,14 @@ UPLOAD_DIR.mkdir(parents=True,exist_ok=True)
 VECTOR_DB_DIR.mkdir(parents=True,exist_ok=True)
 
 # Set the maximum upload size to 30 MB.
-MAX_FILE_SIZE = 30 * 1024 * 1024
+MAX_FILE_SIZE = 20 * 1024 * 1024
 
 # List all document extensions accepted by the API.
-ALLOWED_EXTENSIONS = [
+ALLOWED_EXTENSIONS = {
     ".pdf",
     ".docx",
     ".txt"
-]
+}
 
 # Configure the Hugging Face model used for text embeddings.
 EMBEDDING_MODEL = os.getenv(

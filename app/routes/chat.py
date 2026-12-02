@@ -28,6 +28,7 @@ async def chat(request: ChatRequest):
             "document_id": request.document_id,
             "answer": answer,
         }
+    
     except HTTPException:
         raise
     except FileNotFoundError:
@@ -35,6 +36,7 @@ async def chat(request: ChatRequest):
             status_code=404,
             detail="Document vector database not found. Please upload again.",
         )
+    
     except Exception as e:
         raise HTTPException(
             status_code=500,
