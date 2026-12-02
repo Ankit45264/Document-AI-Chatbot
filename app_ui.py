@@ -91,7 +91,7 @@ with st.sidebar:
                                 uploaded_file.type
                             )
                         },
-                        timeout=60
+                        timeout=120
                     )
                     response.raise_for_status()
                     result = response.json()
@@ -188,7 +188,7 @@ if question:
                             "document_id":st.session_state.document_id,
                             "question":question
                         },
-                        timeout=60
+                        timeout=180
                     )
 
                     response.raise_for_status()
