@@ -6,7 +6,7 @@ from dotenv import load_dotenv
 load_dotenv()
 
 # Resolve the project root from this configuration file.
-BASE_DIR = Path(__file__).resolve().parents[2]
+BASE_DIR = Path(__file__).resolve().parent.parent
 
 # Store uploaded documents outside the source folders.
 UPLOAD_DIR = BASE_DIR / os.getenv("UPLOAD_DIR","uploads")
@@ -30,7 +30,7 @@ UPLOAD_DIR.mkdir(parents=True,exist_ok=True)
 VECTOR_DB_DIR.mkdir(parents=True,exist_ok=True)
 
 # Set the maximum upload size to 30 MB.
-MAX_FILE_SIZE = 20 * 1024 * 1024
+MAX_FILE_SIZE = 30 * 1024 * 1024
 
 # List all document extensions accepted by the API.
 ALLOWED_EXTENSIONS = {

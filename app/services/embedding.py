@@ -6,7 +6,7 @@ def get_embedding_model():
     embedding_model =  HuggingFaceEmbeddings(
         model_name=EMBEDDING_MODEL,
         model_kwargs={"device": "cpu"},
-        encode_kwargs={"normalize_embeddings": True},
+        encode_kwargs={"normalize_embeddings": True}
     )
 
     return embedding_model

@@ -10,7 +10,7 @@ from app.services.vector_store import load_vector_store
 llm = ChatOllama(
     model=OLLAMA_MODEL,
     base_url=OLLAMA_BASE_URL,
-    temperature=0
+    temperature=0.2,
 )
 
 # Convert the RAG chain output into plain text.
