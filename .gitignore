@@ -1,0 +1,16 @@
+myenv/
+venv/
+env/
+.venv/
+__pycache__/
+*.py[cod]
+.ipynb_checkpoints/
+.env
+.env.*
+.vscode/
+.idea/
+*.log
+uploads/
+vector_db/
+.DS_Store
+Thumbs.db
